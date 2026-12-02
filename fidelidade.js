@@ -5,6 +5,7 @@
 // =========================================================
 (function () {
   const FUNC_URL = SUPABASE_URL + '/functions/v1/fidelidade';
+  const CARTAO_WEB = 'https://cartao-mundana.vercel.app';
   const SESS_KEY = 'mundana_fid_sessao';
   const META = 5;
   const MIMOS = ['Manteiga Corporal', 'Body Splash'];
@@ -395,15 +396,12 @@
     document.getElementById('modalFooter').innerHTML = `<button class="btn btn-secondary" onclick="closeModal()">Fechar</button>`;
   };
 
-  window.fidEnviarLink = async function (id) {
+  window.fidEnviarLink = function (id) {
     const c = acharCartao(id); if (!c) return;
-    const janela = window.open('', '_blank');
-    const link = await linkCartao(c.codigo);
-    if (!link) { janela && janela.close(); toast('Não consegui gerar o link agora'); return; }
+    const link = `${CARTAO_WEB}/?c=${c.codigo}`;
     const primeiro = (c.nome || '').trim().split(/\s+/)[0];
-    const msg = `Oi, ${primeiro}! Seu cartão do Ritual de Recompensas da Mundana tá pronto. É só tocar no link pra salvar na sua Carteira do Google:\n\n${link}\n\nA cada compra você ganha 1 carimbo e, com 5, o mimo é seu.`;
-    const url = `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(msg)}`;
-    if (janela) janela.location = url; else window.open(url, '_blank');
+    const msg = `Oi, ${primeiro}! Seu cartão do Ritual de Recompensas da Mundana tá pronto. É só tocar no link pra ver seus carimbos e salvar no celular:\n\n${link}\n\nA cada compra você ganha 1 carimbo e, com 5, o mimo é seu.`;
+    window.open(`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
   };
   window.fidCopiarLink = async function (id) {
     const c = acharCartao(id); if (!c) return;
